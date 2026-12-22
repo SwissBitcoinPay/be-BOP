@@ -331,6 +331,19 @@ describe('sattle.me', () => {
 				]
 			});
 		});
+
+		it('keeps a confirming on-chain payment pending when a check runs into its own time limit', async () => {
+			const order = await orderPaidWith('bitcoin');
+			const payment = order.payments[0];
+			payment.awaitingConfirmation = true;
+			fake.getStatus.mockRejectedValueOnce(
+				new DOMException('The operation timed out', 'TimeoutError')
+			);
+
+			await expect(PPSattlemeOnchain.checkPayment(payment, order)).resolves.toMatchObject({
+				status: 'pending'
+			});
+		});
 	});
 
 	describe('connection test', () => {
