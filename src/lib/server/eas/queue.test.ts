@@ -457,7 +457,7 @@ describe('EAS declarations', () => {
 
 		it('puts an order above 150 EUR in review, and alerts', async () => {
 			// At most 10 of a product per order: 4 × 10 cards × 5 CHF = 200 CHF (1 CHF = 1 EUR in tests)
-			const more = [2, 3].map((i) => ({ ...CARD, _id: `card-${i}`, alias: [`card-${i}`] }));
+			const more = ['tick-tock', 'stack-sats'].map((id) => ({ ...CARD, _id: id, alias: [id] }));
 			await collections.products.insertMany(more);
 			const big = await placePaidOrder(
 				'DE',

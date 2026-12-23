@@ -189,7 +189,7 @@ async function send(decl: EasDeclaration, deps: EasWorkerDeps, now: Date): Promi
 		return;
 	}
 
-	const decision = buildEasDeclaration(order, deps.context());
+	const decision = buildEasDeclaration(order, deps.context(), decl.vatIncludedRate);
 	if (decision.kind !== 'declare') {
 		await finish(decl, decision.kind, decision.reason);
 		return;

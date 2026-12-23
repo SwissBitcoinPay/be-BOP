@@ -8,6 +8,7 @@ import {
 	type EasDeclarationContext,
 	type EasOrderEntry
 } from './declaration';
+import { splitVatIncluded } from './vat-included';
 
 const PAID_AT = new Date('2026-11-27T13:05:09.123Z');
 
@@ -268,6 +269,124 @@ describe('buildEasDeclaration: amounts', () => {
 			ctx
 		);
 		expect(decision.kind).toBe('needs_review');
+	});
+});
+
+describe('buildEasDeclaration: packs', () => {
+	it('declares the weight of every card of a pack', () => {
+		// 47.40 + 36 + 18 + 5 + 8 = 114.40, 20 % → 22.88
+		const entry = declared(
+			makeOrder({
+				country: 'FR',
+				rate: 20,
+				lines: [
+					{ id: 'full-node', quantity: 1, unit: 47.4 },
+					{ id: 'proof-of-work', quantity: 1, unit: 36 },
+					{ id: 'satoshi-kids', quantity: 1, unit: 18 },
+					{ id: 'zap', quantity: 1 }
+				],
+				vat: 22.88,
+				total: 137.28
+			})
+		);
+		expect(entry.order.order_breakdown.map((l) => l.weight)).toEqual([0.072, 0.048, 0.024, 0.006]);
+	});
+
+	it('needs review for a product whose cards are not known', () => {
+		expect(
+			buildEasDeclaration(
+				makeOrder({
+					country: 'FR',
+					rate: 20,
+					lines: [{ id: 'new-product', quantity: 1 }],
+					vat: 2.6,
+					total: 15.6
+				}),
+				ctx
+			)
+		).toEqual({
+			kind: 'needs_review',
+			reason: 'the weight of product "new-product" is not known'
+		});
+	});
+});
+
+describe('buildEasDeclaration: order charged no VAT, declared as VAT-included', () => {
+	/** 3 × 5 + 18 + 8 = 41 CHF paid, no VAT */
+	function noVat(overrides: Partial<Order> = {}): Order {
+		const order = makeOrder({
+			country: 'NL',
+			rate: 0,
+			lines: [
+				{ id: 'zap', quantity: 3 },
+				{ id: 'satoshi-kids', quantity: 1, unit: 18 }
+			],
+			vat: 0,
+			total: 41
+		});
+		return { ...order, vat: [], vatFree: { reason: 'VAT exempted' }, ...overrides } as Order;
+	}
+
+	it('still needs review without the rate', () => {
+		expect(buildEasDeclaration(noVat(), ctx)).toEqual({
+			kind: 'needs_review',
+			reason: 'the order was charged no VAT (VAT exemption)'
+		});
+	});
+
+	it('takes the VAT out of each price paid, to the cent, one line per unit', () => {
+		const decision = buildEasDeclaration(noVat(), ctx, 21);
+		if (decision.kind !== 'declare') {
+			throw new Error(decision.kind);
+		}
+		const { order } = decision.entry;
+		expect(
+			order.order_breakdown.map((l) => [
+				l.id_provided_by_em,
+				l.quantity,
+				l.unit_cost,
+				l.item_vat,
+				l.weight
+			])
+		).toEqual([
+			['zap', 1, 4.13, 0.87, 0.006],
+			['zap#2', 1, 4.13, 0.87, 0.006],
+			['zap#3', 1, 4.13, 0.87, 0.006],
+			['satoshi-kids', 1, 14.88, 3.12, 0.024]
+		]);
+		expect(order.order_breakdown[0]).toMatchObject({
+			vat_rate: 21,
+			item_delivery_charge: 6.61,
+			item_delivery_charge_vat: 1.39
+		});
+		expect(order.delivery_cost).toBe(8);
+		expect(order.total_order_amount).toBe(41);
+		expect(declaredTotalCents(decision.entry)).toBe(4100);
+	});
+
+	it('refuses an order that was charged VAT', () => {
+		const order = makeOrder({
+			country: 'DE',
+			rate: 19,
+			lines: [{ id: 'zap', quantity: 3 }],
+			vat: 4.37,
+			total: 27.37
+		});
+		expect(buildEasDeclaration(order, ctx, 19)).toEqual({
+			kind: 'needs_review',
+			reason: 'the order was charged VAT: it is declared as any other'
+		});
+	});
+
+	it.each([
+		// 1.01 / 1.255 = 0.80, whose VAT is 0.20 and not the remaining 0.21
+		['a price that does not round to the cent', [1.01], 1.01, 25.5, /does not round/],
+		['a total that is not the sum', [5], 5.01, 21, /do not add up/],
+		['a price with sub-cent decimals', [5.001], 5, 21, /whole number of cents/]
+	])('reports %s rather than adjusting it', (_, parts, total, rate, problem) => {
+		expect(splitVatIncluded(parts, total, rate, 100)).toEqual({
+			problem: expect.stringMatching(problem)
+		});
 	});
 });
 

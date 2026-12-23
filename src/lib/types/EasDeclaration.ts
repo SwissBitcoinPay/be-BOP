@@ -42,6 +42,12 @@ export interface EasDeclaration extends Timestamps {
 	status: EasDeclarationStatus;
 	/** How it was queued: when the order was paid, or by the catch-up script */
 	source: 'paid' | 'backfill';
+	/**
+	 * Only for an order that was charged no VAT and whose VAT the shop pays itself: the rate (in
+	 * percent) of the delivery country, the price paid being then declared as including it.
+	 * Set by hand, by scripts/eas-vat-included.mjs, never by the shop.
+	 */
+	vatIncludedRate?: number;
 	/** Number of sends and status polls made so far */
 	attempts: number;
 	nextAttemptAt: Date;
