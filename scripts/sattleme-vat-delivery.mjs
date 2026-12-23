@@ -58,11 +58,14 @@ export const EU_STANDARD_VAT_RATES = {
 	SK: 23
 };
 
-/** The EU, then Switzerland, Liechtenstein, the US, Canada, Australia, Norway, Japan, South Korea */
+/**
+ * The EU, then Switzerland, the US, Canada, Australia, Norway, Japan, South Korea.
+ * Not Liechtenstein (the warehouse does not deliver there), nor the United Kingdom (no UK VAT
+ * number yet).
+ */
 export const DELIVERY_COUNTRIES = [
 	...Object.keys(EU_STANDARD_VAT_RATES),
 	'CH',
-	'LI',
 	'US',
 	'CA',
 	'AU',

@@ -97,15 +97,16 @@ describe('sattle.me VAT and delivery settings script', () => {
 
 	it('lists the EU and the same countries as the EAS integration', () => {
 		expect(Object.keys(EU_STANDARD_VAT_RATES).sort()).toEqual([...EU_COUNTRIES].sort());
-		expect(DELIVERY_COUNTRIES).toHaveLength(35);
+		expect(DELIVERY_COUNTRIES).toHaveLength(34);
 		expect(DELIVERY_COUNTRIES).not.toContain('GB');
+		expect(DELIVERY_COUNTRIES).not.toContain('LI');
 	});
 
 	it('writes nothing in a dry run', async () => {
 		const { after, written } = await applySettings(db, { write: false });
 		expect(written).toBe(false);
 		expect(after.vat.vatExempted).toBe(false);
-		expect(Object.keys(after.deliveryFees.deliveryFees)).toHaveLength(35);
+		expect(Object.keys(after.deliveryFees.deliveryFees)).toHaveLength(34);
 		expect(await collections.vatProfiles.countDocuments()).toBe(0);
 		expect(
 			await db.collection('runtimeConfig').findOne({ _id: 'vatExempted' as never })
@@ -231,7 +232,7 @@ describe('sattle.me VAT and delivery settings script', () => {
 			}
 		);
 
-		it.each(['CH', 'LI', 'US', 'CA', 'AU', 'NO', 'JP', 'KR'] as const)(
+		it.each(['CH', 'US', 'CA', 'AU', 'NO', 'JP', 'KR'] as const)(
 			'charges no VAT to %s, and delivers there',
 			async (country) => {
 				const created = await order(country);
@@ -241,8 +242,8 @@ describe('sattle.me VAT and delivery settings script', () => {
 			}
 		);
 
-		it('refuses delivery to the United Kingdom and to any unlisted country', async () => {
-			for (const country of ['GB', 'BR', 'CN'] as const) {
+		it('refuses delivery to the United Kingdom, Liechtenstein and any unlisted country', async () => {
+			for (const country of ['GB', 'LI', 'BR', 'CN'] as const) {
 				await expect(order(country)).rejects.toMatchObject({
 					status: 400,
 					body: { message: 'Some products are not available in your country' }
