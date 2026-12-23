@@ -372,10 +372,16 @@ export async function checkSattlemePayment(
 		const end = meta.invoice.expiresAt * 1000 + LATE_REPORT_MS;
 		const grace = payment.awaitingConfirmation ? OUTAGE_GRACE_CONFIRMING_MS : OUTAGE_GRACE_MS;
 
-		if (err instanceof SattlemeError && err.retryable && now < end + grace) {
+		// Our own time limit rejects with the signal's DOMException, not a SattlemeError.
+		const timedOut = err instanceof DOMException && err.name === 'TimeoutError';
+		const transient = timedOut || (err instanceof SattlemeError && err.retryable);
+
+		if (transient && now < end + grace) {
 			if (!last?.outage) {
 				console.warn(
-					`[sattleme] payment ${id} of order ${order._id} cannot be checked now (${err.code}): it stays pending until sattle.me's services answer`
+					`[sattleme] payment ${id} of order ${order._id} cannot be checked now (${
+						err instanceof SattlemeError ? err.code : 'timeout'
+					}): it stays pending until sattle.me's services answer`
 				);
 			}
 			// What was last known holds, the funds already seen included.
