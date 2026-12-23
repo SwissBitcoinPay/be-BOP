@@ -58,6 +58,15 @@ export const S3_KEY_SECRET = dynPrivateEnv.S3_KEY_SECRET ?? staticPrivateEnv.S3_
 export const S3_PROXY_DOWNLOADS =
 	dynPrivateEnv.S3_PROXY_DOWNLOADS ?? staticPrivateEnv.S3_PROXY_DOWNLOADS;
 export const S3_REGION = dynPrivateEnv.S3_REGION ?? staticPrivateEnv.S3_REGION;
+export const SFC_APP_KEY = dynPrivateEnv.SFC_APP_KEY ?? staticPrivateEnv.SFC_APP_KEY;
+export const SFC_APP_TOKEN = dynPrivateEnv.SFC_APP_TOKEN ?? staticPrivateEnv.SFC_APP_TOKEN;
+export const SFC_CUSTOMER_ID = dynPrivateEnv.SFC_CUSTOMER_ID ?? staticPrivateEnv.SFC_CUSTOMER_ID;
+export const SFC_ENABLED = dynPrivateEnv.SFC_ENABLED ?? staticPrivateEnv.SFC_ENABLED;
+export const SFC_IOSS_NUMBER = dynPrivateEnv.SFC_IOSS_NUMBER ?? staticPrivateEnv.SFC_IOSS_NUMBER;
+export const SFC_MODE = dynPrivateEnv.SFC_MODE ?? staticPrivateEnv.SFC_MODE;
+export const SFC_RETURN_FROM_CHF =
+	dynPrivateEnv.SFC_RETURN_FROM_CHF ?? staticPrivateEnv.SFC_RETURN_FROM_CHF;
+export const SFC_WAREHOUSE_ID = dynPrivateEnv.SFC_WAREHOUSE_ID ?? staticPrivateEnv.SFC_WAREHOUSE_ID;
 export const SMTP_FAKE = dynPrivateEnv.SMTP_FAKE ?? staticPrivateEnv.SMTP_FAKE;
 export const SMTP_FROM = dynPrivateEnv.SMTP_FROM ?? staticPrivateEnv.SMTP_FROM;
 export const SMTP_HOST = dynPrivateEnv.SMTP_HOST ?? staticPrivateEnv.SMTP_HOST;

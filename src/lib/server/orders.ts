@@ -11,6 +11,7 @@ import { ClientSession, ObjectId, type WithId } from 'mongodb';
 import { collections, withTransaction } from './database';
 import { firePaidOrderWebhooks, stripPaidOrderWebhook } from './order-paid-webhook';
 import { enqueueEasDeclarations } from './eas/queue';
+import { enqueueSfcShipment } from './sfc/queue';
 import {
 	type Duration,
 	add,
@@ -301,6 +302,8 @@ export async function onOrderPayment(
 				await updateAfterOrderPaid(order, session);
 				// Same transaction: a paid order to the EU is always queued for its IOSS declaration.
 				await enqueueEasDeclarations(order, session);
+				// And for its shipment by the warehouse.
+				await enqueueSfcShipment(order, session);
 			}
 		}
 

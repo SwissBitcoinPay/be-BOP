@@ -2947,6 +2947,18 @@
 		"seller": {
 			"title": "Verkäufer"
 		},
+		"shipment": {
+			"title": "Versand",
+			"preparing": "Ihre Bestellung wird vorbereitet.",
+			"shipped": "Versandt am {date}",
+			"delivered": "Zugestellt am {date}",
+			"tracking": "Sendungsnummer:",
+			"email": {
+				"subject": "Ihre Bestellung #{number} wurde versandt",
+				"text": "Ihre Bestellung #{number} ist unterwegs.",
+				"noTracking": "Die Sendungsnummer erscheint auf der Seite Ihrer Bestellung."
+			}
+		},
 		"shippingAddress": {
 			"title": "Lieferadresse"
 		},

@@ -13,6 +13,7 @@ Accesible on **Admin** > **Config** > **Templates**, cette section permet de con
 | order.payment.expired                 | Une email de notification de commande expirée                                              |
 | order.payment.canceled                | Une email de notification de commande annulée                                              |
 | order.payment.paid                    | Une email de notification de commande payée entierement                                    |
+| order.shipped                         | Un email de notification d'expédition, dans la langue de la commande                       |
 | order.payment.pending.{paymentMethod} | Une email de notifaction d'un payment en attente d'une commande à payer avec paymentMethod |
 
 ## Paramétrage des templates

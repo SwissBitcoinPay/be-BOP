@@ -2,6 +2,7 @@
 	import { invalidate } from '$app/navigation';
 	import { enhance } from '$app/forms';
 	import { safeHref } from '$lib/utils/safeUrl';
+	import { trackingUrl } from '$lib/utils/trackingUrl';
 	import { navigating, page } from '$app/stores';
 	import { onMount } from 'svelte';
 	import OrderSummary from '$lib/components/OrderSummary.svelte';
@@ -423,6 +424,51 @@
 						{textAddress(data.order.shippingAddress)}
 					</p>
 				</div>
+			{/if}
+
+			{#if data.shipment}
+				<div>
+					{t('order.shipment.title')}:
+					<p class="body-secondaryText">
+						{#if data.shipment.deliveredAt}
+							{t('order.shipment.delivered', {
+								date: data.shipment.deliveredAt.toLocaleDateString($locale)
+							})}
+						{:else if data.shipment.shippedAt}
+							{t('order.shipment.shipped', {
+								date: data.shipment.shippedAt.toLocaleDateString($locale)
+							})}
+						{:else}
+							{t('order.shipment.preparing')}
+						{/if}
+					</p>
+					{#if data.shipment.trackingNumber}
+						<p class="body-secondaryText">
+							{t('order.shipment.tracking')}
+							<a
+								href={trackingUrl(data.shipment.trackingNumber)}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="underline body-hyperlink break-all">{data.shipment.trackingNumber}</a
+							>
+						</p>
+					{/if}
+				</div>
+			{/if}
+
+			{#if data.staffShipment}
+				<p class="body-secondaryText">
+					SFC: {[
+						data.staffShipment.ordersCode,
+						data.staffShipment.mode,
+						data.staffShipment.status,
+						data.staffShipment.reason,
+						data.staffShipment.shippingFee &&
+							`${data.staffShipment.shippingFee.amount} ${data.staffShipment.shippingFee.currency}`
+					]
+						.filter(Boolean)
+						.join(' · ')}
+				</p>
 			{/if}
 
 			{#if data.order.user}

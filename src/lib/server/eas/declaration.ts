@@ -128,7 +128,7 @@ export interface EasDeclarationContext {
 /** Amounts in minor units (cents) are integers: anything else did not reconcile exactly. */
 const EPSILON = 1e-6;
 
-function hasB2bMark(address: OrderAddress | undefined): boolean {
+export function hasB2bMark(address: OrderAddress | undefined): boolean {
 	return !!address && (!!address.isCompany || !!address.vatNumber?.trim());
 }
 

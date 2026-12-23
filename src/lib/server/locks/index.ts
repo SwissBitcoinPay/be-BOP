@@ -4,6 +4,7 @@ import './eas-declarations';
 import './email-notifications';
 import './order-lock';
 import './payment-processor-lock';
+import './sfc-shipments';
 import './order-notifications';
 import './nostr-notifications';
 import './handle-messages';

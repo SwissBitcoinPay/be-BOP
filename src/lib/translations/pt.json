@@ -2947,6 +2947,18 @@
 		"seller": {
 			"title": "Vendedor"
 		},
+		"shipment": {
+			"title": "Envio",
+			"preparing": "A sua encomenda está a ser preparada.",
+			"shipped": "Enviada em {date}",
+			"delivered": "Entregue em {date}",
+			"tracking": "Número de seguimento:",
+			"email": {
+				"subject": "A sua encomenda #{number} foi enviada",
+				"text": "A sua encomenda #{number} está a caminho.",
+				"noTracking": "O número de seguimento aparecerá na página da sua encomenda."
+			}
+		},
 		"shippingAddress": {
 			"title": "Morada de envio"
 		},

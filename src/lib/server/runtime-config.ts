@@ -468,6 +468,13 @@ Amount: {{amount}} {{currency}}</p>`,
 <p>Order <a href="{{orderLink}}">#{{orderNumber}}</a> is fully paid!</p>`,
 			default: true as boolean
 		},
+		// In the language of the order: its texts are translated before they get here
+		'order.shipped': {
+			subject: '{{shipmentSubject}}',
+			html: `<p>{{shipmentMessage}}</p>
+<p><a href="{{orderLink}}">{{orderLink}}</a></p>`,
+			default: true as boolean
+		},
 		'order.payment.paid': {
 			subject: 'Order #{{orderNumber}}',
 			html: `<p>Payment for order #{{orderNumber}} is paid, see <a href="{{orderLink}}">{{orderLink}}</a></p>

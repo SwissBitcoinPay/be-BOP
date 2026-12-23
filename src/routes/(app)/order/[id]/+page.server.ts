@@ -18,6 +18,7 @@ import {
 	orderDisplayCurrency,
 	visitorCurrencyForCountry
 } from '$lib/utils/visitorCurrency';
+import { orderShipment } from '$lib/server/sfc/orderShipment.js';
 import { paymentMethods, restrictToProducts } from '$lib/server/payment-methods.js';
 import { PAYMENT_RETURN_PARAM } from '$lib/types/Order.js';
 import type { OrderLabel } from '$lib/types/OrderLabel.js';
@@ -115,6 +116,7 @@ export async function load({ params, depends, locals, url }) {
 	const posMode = locals.user?.hasPosOptions && returnTo?.startsWith('/pos/touch');
 
 	const isStaff = !!locals.user?.roleId && locals.user.roleId !== CUSTOMER_ROLE_ID;
+	const shipment = await collections.sfcShipments.findOne({ orderId: order._id });
 
 	return {
 		order,
@@ -125,6 +127,18 @@ export async function load({ params, depends, locals, url }) {
 					order,
 					visitorCurrencyForCountry(locals.countryCode, runtimeConfig.exchangeRate)
 			  ),
+		shipment: orderShipment(shipment),
+		// Why it waits or stopped is the shop's business, not the customer's
+		...(isStaff &&
+			shipment && {
+				staffShipment: {
+					status: shipment.status,
+					reason: shipment.reason,
+					ordersCode: shipment.ordersCode,
+					mode: shipment.sent?.mode,
+					shippingFee: shipment.shippingFee
+				}
+			}),
 		splitMode: order.splitMode,
 		paymentMethods: methods,
 		tapToPay,

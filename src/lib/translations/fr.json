@@ -2947,6 +2947,18 @@
 		"seller": {
 			"title": "Vendeur"
 		},
+		"shipment": {
+			"title": "Expédition",
+			"preparing": "Votre commande est en préparation.",
+			"shipped": "Expédiée le {date}",
+			"delivered": "Livrée le {date}",
+			"tracking": "Numéro de suivi :",
+			"email": {
+				"subject": "Votre commande #{number} est expédiée",
+				"text": "Votre commande #{number} est en route.",
+				"noTracking": "Le numéro de suivi apparaîtra sur la page de votre commande."
+			}
+		},
 		"shippingAddress": {
 			"title": "Adresse de livraison"
 		},

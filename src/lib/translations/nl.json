@@ -2947,6 +2947,18 @@
 		"seller": {
 			"title": "Verkoper"
 		},
+		"shipment": {
+			"title": "Verzending",
+			"preparing": "Je bestelling wordt klaargemaakt.",
+			"shipped": "Verzonden op {date}",
+			"delivered": "Geleverd op {date}",
+			"tracking": "Trackingnummer:",
+			"email": {
+				"subject": "Je bestelling #{number} is verzonden",
+				"text": "Je bestelling #{number} is onderweg.",
+				"noTracking": "Het trackingnummer verschijnt op de pagina van je bestelling."
+			}
+		},
 		"shippingAddress": {
 			"title": "Afleveradres"
 		},

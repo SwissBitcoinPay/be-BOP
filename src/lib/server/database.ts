@@ -29,6 +29,7 @@ import type { CMSPage } from '$lib/types/CmsPage';
 import type { Challenge } from '$lib/types/Challenge';
 import type { EmailNotification } from '$lib/types/EmailNotification';
 import type { EasDeclaration } from '$lib/types/EasDeclaration';
+import type { SfcShipment } from '$lib/types/SfcShipment';
 import type { Role } from '$lib/types/Role';
 import type { User } from '$lib/types/User';
 import type { Discount } from '$lib/types/Discount';
@@ -132,6 +133,7 @@ const genCollection = () => ({
 
 	accountingLogs: db.collection<AccountingLog>('accountingLogs'),
 	easDeclarations: db.collection<EasDeclaration>('easDeclarations'),
+	sfcShipments: db.collection<SfcShipment>('sfcShipments'),
 
 	errors: db.collection<{
 		_id: ObjectId;
@@ -211,6 +213,9 @@ const indexes: Array<[Collection<any>, IndexSpecification, CreateIndexesOptions?
 	[collections.emailNotifications, { processedAt: 1 }],
 	[collections.easDeclarations, { environment: 1, externalOrderId: 1 }, { unique: true }],
 	[collections.easDeclarations, { environment: 1, status: 1, nextAttemptAt: 1 }],
+	[collections.sfcShipments, { externalOrderId: 1 }, { unique: true }],
+	[collections.sfcShipments, { orderId: 1 }],
+	[collections.sfcShipments, { status: 1, nextAttemptAt: 1 }],
 	[collections.bootikSubscriptions, { npub: 1 }, { sparse: true }],
 	[collections.paidSubscriptions, { 'user.userId': 1, productId: 1 }],
 	[collections.paidSubscriptions, { 'user.sessionId': 1, productId: 1 }],

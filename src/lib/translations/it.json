@@ -2947,6 +2947,18 @@
 		"seller": {
 			"title": "Venditore"
 		},
+		"shipment": {
+			"title": "Spedizione",
+			"preparing": "Il tuo ordine è in preparazione.",
+			"shipped": "Spedito il {date}",
+			"delivered": "Consegnato il {date}",
+			"tracking": "Numero di tracciamento:",
+			"email": {
+				"subject": "Il tuo ordine #{number} è stato spedito",
+				"text": "Il tuo ordine #{number} è in viaggio.",
+				"noTracking": "Il numero di tracciamento apparirà nella pagina del tuo ordine."
+			}
+		},
 		"shippingAddress": {
 			"title": "Indirizzo di spedizione"
 		},

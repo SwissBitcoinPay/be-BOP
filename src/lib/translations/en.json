@@ -2947,6 +2947,18 @@
 		"seller": {
 			"title": "Seller"
 		},
+		"shipment": {
+			"title": "Shipping",
+			"preparing": "Your order is being prepared.",
+			"shipped": "Shipped on {date}",
+			"delivered": "Delivered on {date}",
+			"tracking": "Tracking number:",
+			"email": {
+				"subject": "Your order #{number} has shipped",
+				"text": "Your order #{number} is on its way.",
+				"noTracking": "The tracking number will appear on your order page."
+			}
+		},
 		"shippingAddress": {
 			"title": "Shipping address"
 		},
