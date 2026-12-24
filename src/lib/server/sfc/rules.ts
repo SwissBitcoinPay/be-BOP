@@ -47,13 +47,6 @@ export function shippingLine(country: CountryAlpha2): string | undefined {
 	return (isEuCountry(country) ? SHIPPING_LINES.EU : SHIPPING_LINES[country]) ?? undefined;
 }
 
-/**
- * SFC's documentation does not say whether `refWorth` is the value of one piece or of the whole
- * line. To be set once read back from a draft of two cards ("unit" or "line"). Until then, a
- * live order with several of the same card needs review: its customs value could be wrong.
- */
-export const REF_WORTH_BASIS: 'unit' | 'line' | null = null;
-
 /** SFC's limits. A longer value needs review, it is never cut. */
 export const FIELD_LIMITS = {
 	referenceNo: 32,

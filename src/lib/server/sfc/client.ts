@@ -70,7 +70,10 @@ export interface SfcOrderInput {
 	returnable: boolean;
 	taxesNumber?: string;
 	iossNo?: string;
-	/** refWorth: declared value, in US dollars */
+	/**
+	 * refWorth: declared value of ONE piece, in US dollars. SFC's documentation does not say so:
+	 * a draft of two cards at 1.23 was read back with a parcel value of 2.46 (2026-12-24).
+	 */
 	lines: Array<{ sku: string; quantity: number; refWorth: number }>;
 }
 

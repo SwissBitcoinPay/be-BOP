@@ -140,7 +140,6 @@ describe('SFC shipments', () => {
 			mode,
 			iossNumber,
 			returnFromChf: 40,
-			refWorthBasis: 'unit',
 			rate: () => 1
 		}),
 		now: () => now

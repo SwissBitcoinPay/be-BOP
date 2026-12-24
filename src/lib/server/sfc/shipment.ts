@@ -5,7 +5,7 @@ import type { SfcMode, SfcShipment } from '$lib/types/SfcShipment';
 import { cardSkus } from '$lib/server/sattleme/cards';
 import { hasB2bMark, IOSS_THRESHOLD_EUR, isEuCountry } from '$lib/server/eas/declaration';
 import type { SfcOrderInput } from './client';
-import { FIELD_LIMITS, isOutsideEuVat, REF_WORTH_BASIS, shippingLine } from './rules';
+import { FIELD_LIMITS, isOutsideEuVat, shippingLine } from './rules';
 
 export type SfcDecision =
 	| { kind: 'send'; order: SfcOrderInput; sent: NonNullable<SfcShipment['sent']> }
@@ -24,7 +24,6 @@ export interface SfcShipmentContext {
 	rate: (from: Currency, to: Currency) => number | undefined;
 	/** An undeliverable parcel comes back from this value of goods without VAT, in CHF */
 	returnFromChf: number;
-	refWorthBasis?: 'unit' | 'line' | null;
 }
 
 const roundCents = (amount: number) => Math.round(Number((amount * 100).toPrecision(12))) / 100;
@@ -113,18 +112,12 @@ export function buildSfcOrder(order: Order, ctx: SfcShipmentContext): SfcDecisio
 	if (isEu && goodsValue * eurRate > IOSS_THRESHOLD_EUR) {
 		return review(`goods above ${IOSS_THRESHOLD_EUR} EUR: IOSS does not apply`);
 	}
-	const basis = ctx.refWorthBasis === undefined ? REF_WORTH_BASIS : ctx.refWorthBasis;
-	if (!basis && ctx.mode === 'live' && [...bySku.values()].some((line) => line.quantity > 1)) {
-		return review(
-			'several of the same card, and whether SFC wants the value of one or of all is not known yet'
-		);
-	}
 	const lines = [...bySku]
 		.sort(([a], [b]) => a.localeCompare(b))
 		.map(([sku, { quantity, value }]) => ({
 			sku,
 			quantity,
-			refWorth: roundCents((basis === 'line' ? value : value / quantity) * usdRate)
+			refWorth: roundCents((value / quantity) * usdRate)
 		}));
 	if (lines.some((line) => !(line.refWorth > 0))) {
 		return review('a card without a price: it cannot be declared at customs');

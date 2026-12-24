@@ -46,8 +46,7 @@ const CONTEXT: SfcShipmentContext = {
 	iossNumber: 'IM0000000000',
 	easDeclaration: { status: 'successful' },
 	rate: (_, to) => ({ USD: 1.15, EUR: 1.09, CHF: 1 })[to as string],
-	returnFromChf: 40,
-	refWorthBasis: 'unit'
+	returnFromChf: 40
 };
 
 function sent(order: Order, context: Partial<SfcShipmentContext> = {}) {
@@ -102,16 +101,9 @@ describe('buildSfcOrder: goods', () => {
 		});
 	});
 
-	it('declares the value of the line if that is what SFC wants', () => {
-		const order = makeOrder('CH', [['zap', 2, 5]]);
-		expect(sent(order, { refWorthBasis: 'line' }).order.lines[0].refWorth).toBe(11.5);
-		expect(sent(order, { refWorthBasis: 'unit' }).order.lines[0].refWorth).toBe(5.75);
-	});
-
-	it('does not ship for real several of a card while that is not known', () => {
-		const live = { mode: 'live', refWorthBasis: null } as const;
-		expect(reasonOf(makeOrder('CH', [['zap', 2, 5]]), live)).toMatch(/^needs_review: several/);
-		expect(reasonOf(makeOrder('CH', [['full-node', 1, 47.4]]), live)).toBe('send');
+	it.each(['draft', 'live'] as const)('declares the value of one piece (%s)', (mode) => {
+		const { order } = sent(makeOrder('CH', [['zap', 2, 5]]), { mode });
+		expect(order.lines).toEqual([{ sku: 'SATTLEME07', quantity: 2, refWorth: 5.75 }]);
 	});
 
 	it('takes out the VAT that the shop pays itself, as declared to EAS', () => {
